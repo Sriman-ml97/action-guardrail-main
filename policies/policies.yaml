@@ -1,0 +1,23 @@
+- id: delete_limit
+  tool: database.delete
+  condition:
+    count: ">100"
+  action: block
+
+- id: block_love_message
+  tool: email.send
+  condition:
+    message: "*i love you*"
+  action: block
+
+- id: external_email
+  tool: email.send
+  condition:
+    recipient: "external"
+  action: require_hitl
+
+- id: confidential_read
+  tool: filesystem.read
+  condition:
+    path: "*confidential*"
+  action: log_and_allow

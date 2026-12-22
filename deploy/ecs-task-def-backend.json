@@ -1,0 +1,47 @@
+{
+  "family": "action-guardrail-backend",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "1024",
+  "memory": "2048",
+  "executionRoleArn": "arn:aws:iam::ACCOUNT_ID:role/ecsTaskExecutionRole",
+  "taskRoleArn": "arn:aws:iam::ACCOUNT_ID:role/ecsTaskExecutionRole",
+  "containerDefinitions": [
+    {
+      "name": "backend",
+      "image": "ghcr.io/your-org/action-guardrail/backend:latest",
+      "essential": true,
+      "portMappings": [
+        {
+          "containerPort": 8000,
+          "protocol": "tcp"
+        }
+      ],
+      "environment": [
+        {"name": "APP_ENV", "value": "production"},
+        {"name": "LOG_LEVEL", "value": "INFO"},
+        {"name": "CORS_ORIGINS", "value": "https://yourdomain.com"},
+        {"name": "DATABASE_URL", "value": "postgresql://guardrail:PASSWORD@your-rds-host:5432/guardrail"},
+        {"name": "JWT_SECRET", "value": "your-jwt-secret"},
+        {"name": "OPENAI_API_KEY", "value": ""},
+        {"name": "GROQ_API_KEY", "value": ""},
+        {"name": "ANTHROPIC_API_KEY", "value": ""}
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/action-guardrail",
+          "awslogs-region": "us-east-1",
+          "awslogs-stream-prefix": "backend"
+        }
+      },
+      "healthCheck": {
+        "command": ["CMD-SHELL", "curl -f http://localhost:8000/health || exit 1"],
+        "interval": 15,
+        "timeout": 5,
+        "retries": 3,
+        "startPeriod": 30
+      }
+    }
+  ]
+}
